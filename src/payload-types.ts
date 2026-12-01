@@ -72,6 +72,7 @@ export interface Config {
     brands: Brand;
     categories: Category;
     products: Product;
+    orders: Order;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -84,6 +85,7 @@ export interface Config {
     brands: BrandsSelect<false> | BrandsSelect<true>;
     categories: CategoriesSelect<false> | CategoriesSelect<true>;
     products: ProductsSelect<false> | ProductsSelect<true>;
+    orders: OrdersSelect<false> | OrdersSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -259,6 +261,42 @@ export interface Product {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "orders".
+ */
+export interface Order {
+  id: string;
+  orderNumber?: string | null;
+  status: 'new' | 'confirmed' | 'shipped' | 'completed' | 'cancelled';
+  customer: {
+    name: string;
+    phone: string;
+    email?: string | null;
+  };
+  delivery?: {
+    method?: ('manager' | 'pickup' | 'nova-poshta') | null;
+    city?: string | null;
+    address?: string | null;
+    comment?: string | null;
+  };
+  payment?: {
+    method?: ('cod' | 'online') | null;
+    paid?: boolean | null;
+  };
+  items: {
+    product?: (string | null) | Product;
+    title: string;
+    sku: string;
+    variantLabel?: string | null;
+    price: number;
+    quantity: number;
+    id?: string | null;
+  }[];
+  total?: number | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
 export interface PayloadKv {
@@ -300,6 +338,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'products';
         value: string | Product;
+      } | null)
+    | ({
+        relationTo: 'orders';
+        value: string | Order;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -435,6 +477,49 @@ export interface ProductsSelect<T extends boolean = true> {
         stock?: T;
         id?: T;
       };
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "orders_select".
+ */
+export interface OrdersSelect<T extends boolean = true> {
+  orderNumber?: T;
+  status?: T;
+  customer?:
+    | T
+    | {
+        name?: T;
+        phone?: T;
+        email?: T;
+      };
+  delivery?:
+    | T
+    | {
+        method?: T;
+        city?: T;
+        address?: T;
+        comment?: T;
+      };
+  payment?:
+    | T
+    | {
+        method?: T;
+        paid?: T;
+      };
+  items?:
+    | T
+    | {
+        product?: T;
+        title?: T;
+        sku?: T;
+        variantLabel?: T;
+        price?: T;
+        quantity?: T;
+        id?: T;
+      };
+  total?: T;
   updatedAt?: T;
   createdAt?: T;
 }
