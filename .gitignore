@@ -49,6 +49,3 @@ node_modules/
 /blob-report/
 /playwright/.cache/
 
-
-# import (дані й фото клієнта)
-/import/
