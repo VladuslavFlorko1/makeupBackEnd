@@ -2,9 +2,10 @@ import { NextResponse } from 'next/server'
 import { getPayload } from 'payload'
 import type { MongooseAdapter } from '@payloadcms/db-mongodb'
 import config from '@payload-config'
+import { esc, sendTelegram } from '../../../../lib/telegram'
 
 const DELIVERY = ['manager', 'pickup', 'nova-poshta']
-const PAYMENT = ['cod'] 
+const PAYMENT = ['cod']
 
 const str = (v: unknown) => (typeof v === 'string' ? v.trim() : '')
 const fail = (message: string, status = 400) =>
@@ -26,7 +27,6 @@ export async function POST(req: Request) {
   } catch {
     return fail('Некоректний запит')
   }
-
 
   const name = str(body?.customer?.name)
   const phone = str(body?.customer?.phone)
@@ -52,7 +52,6 @@ export async function POST(req: Request) {
   }
 
   const payload = await getPayload({ config })
-
 
   const found = await payload.find({
     collection: 'products',
@@ -89,7 +88,6 @@ export async function POST(req: Request) {
     lines.push(line)
   }
 
-  
   const Products = (payload.db as unknown as MongooseAdapter).collections['products']
   const reserved: Line[] = []
 
@@ -137,6 +135,37 @@ export async function POST(req: Request) {
         })),
       },
     })
+
+    const deliveryLabels: Record<string, string> = {
+      manager: 'Уточнить менеджер',
+      pickup: 'Самовивіз',
+      'nova-poshta': 'Нова Пошта',
+    }
+    const city = str(body?.delivery?.city)
+    const address = str(body?.delivery?.address)
+    const comment = str(body?.delivery?.comment).slice(0, 300)
+
+    await sendTelegram(
+      [
+        `🛒 <b>Нове замовлення ${esc(String(order.orderNumber))}</b>`,
+        '',
+        `👤 ${esc(name)}`,
+        `📞 ${esc(phone)}`,
+        email ? `✉️ ${esc(email)}` : '',
+        '',
+        ...lines.map(
+          (l) =>
+            `• ${esc(l.title)}${l.variantLabel ? ` (${esc(l.variantLabel)})` : ''}: ${l.quantity} × ${l.price} грн`,
+        ),
+        '',
+        `💰 Разом: <b>${order.total} грн</b>`,
+        `🚚 ${deliveryLabels[deliveryMethod]}${city ? `, ${esc(city)}` : ''}${address ? `, ${esc(address)}` : ''}`,
+        '💳 Оплата при отриманні',
+        comment ? `💬 ${esc(comment)}` : '',
+      ]
+        .filter((line, i, arr) => line !== '' || (arr[i - 1] !== '' && i !== 0))
+        .join('\n'),
+    )
 
     return NextResponse.json({ ok: true, orderNumber: order.orderNumber, total: order.total })
   } catch (e) {
