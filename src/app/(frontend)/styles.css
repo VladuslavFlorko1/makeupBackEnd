@@ -10,7 +10,7 @@ html {
   font-size: 18px;
   line-height: 32px;
 
-  background: rgb(0, 0, 0);
+  background: rgb(234, 232, 232);
   -webkit-font-smoothing: antialiased;
 }
 
@@ -41,7 +41,10 @@ img {
 }
 
 h1 {
+  font-family: 'Caveat Brush', cursive;
   margin: 40px 0;
+  color: rgb(79, 74, 74);
+
   font-size: 64px;
   line-height: 70px;
   font-weight: bold;
@@ -104,61 +107,79 @@ svg {
     padding: 24px;
   }
 
-  .content {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    flex-grow: 1;
+.content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex-grow: 1;
 
-    h1 {
+  h1 {
       text-align: center;
-    }
+  }
+}
+
+.links {
+  display: flex;
+  align-items: center;
+
+   a {
+    text-decoration: none;
+    padding: 0.25rem 0.5rem;
+    border-radius: 10px;
   }
 
-  .links {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-
-    a {
-      text-decoration: none;
-      padding: 0.25rem 0.5rem;
-      border-radius: 4px;
-    }
-
-    .admin {
-      color: rgb(0, 0, 0);
-      background: rgb(1000, 1000, 1000);
-      border: 1px solid rgb(0, 0, 0);
-    }
-
-    .docs {
-      color: rgb(1000, 1000, 1000);
-      background: rgb(0, 0, 0);
-      border: 1px solid rgb(1000, 1000, 1000);
-    }
+  .admin {
+    position: relative;
+    display: inline-block;
+    overflow: hidden;
+    padding: 12px 28px;
+    color: #fff;
+    font-weight: 600;
+    text-decoration: none;
+    background: #c9785d;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    transition:
+    background 0.3s ease,
+    color 0.3s ease,
+    border-color 0.3s ease,
+    transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 0.3s ease;
   }
 
-  .footer {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-
-    @media (max-width: 1024px) {
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    p {
-      margin: 0;
-    }
-
-    .codeLink {
-      text-decoration: none;
-      padding: 0 0.5rem;
-      background: rgb(60, 60, 60);
-      border-radius: 4px;
-    }
+  .admin::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -75%;
+    width: 50%;
+    height: 100%;
+    background: linear-gradient(120deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+    transform: skewX(-20deg);
   }
+
+  .admin:hover {
+    color: #fff;
+    background: rgb(175, 57, 57);
+    border-color: rgb(88, 54, 54);
+    transform: translateY(-3px);
+    box-shadow: 0 10px 24px rgba(175, 57, 57, 0.35);
+  }
+
+  .admin:hover::after {
+    animation: shine 0.8s ease;
+  }
+
+  .admin:active {
+    transform: translateY(-1px) scale(0.98);
+    box-shadow: 0 4px 10px rgba(175, 57, 57, 0.3);
+  }
+
+  .docs {
+    color: rgb(1000, 1000, 1000);
+    background: rgb(0, 0, 0);
+    border: 1px solid rgb(1000, 1000, 1000);
+  }
+}
 }
