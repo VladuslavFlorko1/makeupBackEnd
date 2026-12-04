@@ -93,7 +93,7 @@ export const Orders: CollectionConfig = {
           defaultValue: 'cod',
           options: [
             { label: 'При отриманні', value: 'cod' },
-            { label: 'Онлайн', value: 'online' },
+            { label: 'Оплата на карту', value: 'online' },
           ],
         },
         { name: 'paid', type: 'checkbox', label: 'Оплачено', defaultValue: false },
