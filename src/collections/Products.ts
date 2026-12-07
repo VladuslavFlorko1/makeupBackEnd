@@ -24,7 +24,7 @@ export const Products: CollectionConfig = {
     { name: 'title', type: 'text', required: true, label: 'Назва' },
     slugField('title'),
     { name: 'brand', type: 'relationship', relationTo: 'brands', index: true, label: 'Бренд' },
-    { name: 'categories', type: 'relationship', relationTo: 'categories', hasMany: true, label: 'Категорії' },
+    { name: 'categories', type: 'relationship', relationTo: 'categories', hasMany: true, index: true, label: 'Категорії' },
     { name: 'description', type: 'richText', label: 'Опис' },
     { name: 'ingredients', type: 'textarea', label: 'Склад' },
     {
