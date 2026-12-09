@@ -76,5 +76,19 @@ export const Products: CollectionConfig = {
         { name: 'stock', type: 'number', defaultValue: 0, min: 0, label: 'Кількість на складі' },
       ],
     },
+    {
+      name: 'ratingAvg',
+      type: 'number',
+      defaultValue: 0,
+      admin: { readOnly: true, position: 'sidebar' },
+      label: 'Середня оцінка',
+    },
+    {
+      name: 'reviewsCount',
+      type: 'number',
+      defaultValue: 0,
+      admin: { readOnly: true, position: 'sidebar' },
+      label: 'Кількість відгуків',
+    },
   ],
 }
