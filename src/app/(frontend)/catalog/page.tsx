@@ -1,0 +1,110 @@
+import Link from 'next/link'
+import type { Where } from 'payload'
+import { getPayloadClient } from '@/lib/payload'
+import { getMenu, type MenuCategory } from '@/lib/menu'
+import { ProductCard } from '@/components/ProductCard'
+import { CategoryPicker } from '@/components/CategoryPicker'
+import { BrandPicker } from '@/components/BrandPicker'
+
+const PAGE_SIZE = 24
+
+type SP = { category?: string; brand?: string; page?: string }
+
+const flatten = (nodes: MenuCategory[]): MenuCategory[] =>
+  nodes.flatMap((n) => [n, ...flatten(n.children)])
+const idsOf = (n: MenuCategory): string[] => [n.id, ...n.children.flatMap(idsOf)]
+
+export default async function CatalogPage({ searchParams }: { searchParams: Promise<SP> }) {
+  const sp = await searchParams
+  const payload = await getPayloadClient()
+  const tree = await getMenu()
+
+  const category = sp.category ? flatten(tree).find((c) => c.slug === sp.category) : undefined
+
+  // бренди: з обраної категорії або з усіх
+  const brandPool = category
+    ? category.brands
+    : [...new Map(tree.flatMap((c) => c.brands).map((b) => [b.id, b])).values()].sort((a, b) =>
+        a.name.localeCompare(b.name, 'uk'),
+      )
+  const brand = sp.brand ? brandPool.find((b) => b.slug === sp.brand) : undefined
+
+  const pageNum = Math.max(1, Number(sp.page) || 1)
+
+  const and: Where[] = [{ active: { equals: true } }]
+  if (category) and.push({ categories: { in: idsOf(category) } })
+  if (brand) and.push({ brand: { equals: brand.id } })
+
+  const result = await payload.find({
+    collection: 'products',
+    where: { and },
+    sort: '-createdAt',
+    limit: PAGE_SIZE,
+    page: pageNum,
+    depth: 1,
+  })
+
+  const href = (p: Partial<SP>) => {
+    const q = new URLSearchParams()
+    const next = { category: sp.category, brand: sp.brand, ...p }
+    Object.entries(next).forEach(([k, v]) => v && q.set(k, String(v)))
+    const s = q.toString()
+    return s ? `/catalog?${s}` : '/catalog'
+  }
+
+  return (
+    <div className="container section">
+      <h1 className="page-title">{category?.name ?? 'Каталог'}</h1>
+
+      <div className="filters">
+        <CategoryPicker tree={tree} activeSlug={category?.slug} activeName={category?.name} />
+        {brandPool.length > 0 && (
+          <BrandPicker
+            allHref={href({ brand: undefined, page: undefined })}
+            items={brandPool.map((b) => ({
+              id: b.id,
+              name: b.name,
+              href: href({ brand: b.slug, page: undefined }),
+            }))}
+            activeId={brand?.id}
+            activeName={brand?.name}
+          />
+        )}
+      </div>
+
+      {result.docs.length === 0 ? (
+        <p className="empty">У цій добірці поки немає товарів.</p>
+      ) : (
+        <ul className="p-grid">
+          {result.docs.map((p) => (
+            <li key={p.id}>
+              <ProductCard product={p} />
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {result.totalPages > 1 && (
+        <nav className="pager" aria-label="Сторінки">
+          {result.hasPrevPage ? (
+            <Link href={href({ page: String(pageNum - 1) })} className="btn btn--outline">
+              Назад
+            </Link>
+          ) : (
+            <span />
+          )}
+          <span className="pager__info">
+            {result.page} / {result.totalPages}
+          </span>
+          {result.hasNextPage ? (
+            <Link href={href({ page: String(pageNum + 1) })} className="btn btn--outline">
+              Далі
+            </Link>
+          ) : (
+            <span />
+          )}
+        </nav>
+      )}
+    </div>
+  )
+}

@@ -2,9 +2,10 @@
 
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
-import type { MenuCategory } from '@/lib/menu'
 import { createPortal } from 'react-dom'
+import type { MenuCategory } from '@/lib/menu'
 
+const TOP_LIMIT = 10
 const Chevron = ({ dir = 'right' }: { dir?: 'left' | 'right' }) => (
   <svg
     viewBox="0 0 24 24"
@@ -130,7 +131,9 @@ export function MobileMenu({
               <div className="drawer__body">
                 {!current ? (
                   <>
-                    <ul className="drawer__list">{categories.map(renderCategory)}</ul>
+                    <ul className="drawer__list">
+                      {categories.slice(0, TOP_LIMIT).map(renderCategory)}
+                    </ul>
                     <div className="drawer__divider" />
                     <ul className="drawer__list">
                       <li>
@@ -140,16 +143,6 @@ export function MobileMenu({
                           onClick={close}
                         >
                           Всі категорії
-                        </Link>
-                      </li>
-                      <li>
-                        <Link href="/about" className="drawer__item" onClick={close}>
-                          Про нас
-                        </Link>
-                      </li>
-                      <li>
-                        <Link href={loginHref} className="drawer__item" onClick={close}>
-                          Вхід
                         </Link>
                       </li>
                     </ul>
@@ -190,6 +183,21 @@ export function MobileMenu({
                   </>
                 )}
               </div>
+
+              {!current && (
+                <div className="drawer__foot">
+                  <Link href="/about" className="drawer__item" onClick={close}>
+                    Про нас
+                  </Link>
+                  <Link
+                    href={loginHref}
+                    className="drawer__item drawer__item--muted"
+                    onClick={close}
+                  >
+                    Вхід для адміністратора
+                  </Link>
+                </div>
+              )}
             </nav>
           </div>,
           document.body,
