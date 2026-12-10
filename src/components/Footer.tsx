@@ -1,0 +1,59 @@
+import { getPayloadClient } from '@/lib/payload'
+
+const NETWORKS: Record<string, string> = {
+  instagram: 'Instagram',
+  tiktok: 'TikTok',
+  telegram: 'Telegram',
+  facebook: 'Facebook',
+  youtube: 'YouTube',
+}
+
+export async function Footer() {
+  const payload = await getPayloadClient()
+  const s = await payload.findGlobal({ slug: 'site-settings', depth: 0 })
+  const name = s.siteName || 'Магазин'
+
+  return (
+    <footer className="footer">
+      <div className="container footer__grid">
+        <div>
+          <div className="footer__brand">{name}</div>
+        </div>
+
+        <div>
+          <h3 className="footer__title">Контакти</h3>
+          <ul className="footer__list">
+            {s.phone && (
+              <li>
+                <a href={`tel:${s.phone.replace(/[^+\d]/g, '')}`}>{s.phone}</a>
+              </li>
+            )}
+            {s.email && (
+              <li>
+                <a href={`mailto:${s.email}`}>{s.email}</a>
+              </li>
+            )}
+          </ul>
+        </div>
+
+        {!!s.socials?.length && (
+          <div>
+            <h3 className="footer__title">Ми в соцмережах</h3>
+            <ul className="footer__list">
+              {s.socials.map((item, i) => (
+                <li key={i}>
+                  <a href={item.url} target="_blank" rel="noopener noreferrer">
+                    {NETWORKS[item.network] ?? item.network}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </div>
+      <div className="container footer__copy">
+        © {new Date().getFullYear()} {name}
+      </div>
+    </footer>
+  )
+}
