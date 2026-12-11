@@ -71,7 +71,7 @@ export const Orders: CollectionConfig = {
           label: 'Спосіб',
           defaultValue: 'manager',
           options: [
-            { label: 'Уточнить менеджер', value: 'manager' },
+            { label: 'Узгодимо з менеджером', value: 'manager' },
             { label: 'Самовивіз', value: 'pickup' },
             { label: 'Нова Пошта', value: 'nova-poshta' },
           ],
@@ -93,7 +93,7 @@ export const Orders: CollectionConfig = {
           defaultValue: 'cod',
           options: [
             { label: 'При отриманні', value: 'cod' },
-            { label: 'Оплата на карту', value: 'online' },
+            { label: 'Переказ на карту', value: 'card' },
           ],
         },
         { name: 'paid', type: 'checkbox', label: 'Оплачено', defaultValue: false },

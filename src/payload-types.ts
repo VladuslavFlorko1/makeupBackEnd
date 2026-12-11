@@ -280,7 +280,7 @@ export interface Order {
     comment?: string | null;
   };
   payment?: {
-    method?: ('cod' | 'online') | null;
+    method?: ('cod' | 'card') | null;
     paid?: boolean | null;
   };
   items: {

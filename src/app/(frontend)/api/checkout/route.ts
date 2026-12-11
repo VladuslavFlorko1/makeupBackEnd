@@ -5,7 +5,7 @@ import config from '@payload-config'
 import { esc, sendTelegram } from '../../../../lib/telegram'
 
 const DELIVERY = ['manager', 'pickup', 'nova-poshta']
-const PAYMENT = ['cod']
+const PAYMENT = ['cod', 'card']
 
 const str = (v: unknown) => (typeof v === 'string' ? v.trim() : '')
 const fail = (message: string, status = 400) =>
@@ -124,7 +124,7 @@ export async function POST(req: Request) {
           address: str(body?.delivery?.address) || undefined,
           comment: str(body?.delivery?.comment).slice(0, 1000) || undefined,
         },
-        payment: { method: paymentMethod as 'cod', paid: false },
+        payment: { method: paymentMethod as 'cod' | 'card', paid: false },
         items: lines.map((l) => ({
           product: l.productId,
           title: l.title,
@@ -137,9 +137,13 @@ export async function POST(req: Request) {
     })
 
     const deliveryLabels: Record<string, string> = {
-      manager: 'Уточнить менеджер',
+      manager: 'Узгодимо з менеджером',
       pickup: 'Самовивіз',
       'nova-poshta': 'Нова Пошта',
+    }
+    const paymentLabels: Record<string, string> = {
+      cod: 'Оплата при отриманні',
+      card: 'Переказ на карту (надішліть реквізити)',
     }
     const city = str(body?.delivery?.city)
     const address = str(body?.delivery?.address)
@@ -160,7 +164,7 @@ export async function POST(req: Request) {
         '',
         `💰 Разом: <b>${order.total} грн</b>`,
         `🚚 ${deliveryLabels[deliveryMethod]}${city ? `, ${esc(city)}` : ''}${address ? `, ${esc(address)}` : ''}`,
-        '💳 Оплата при отриманні',
+        `💳 ${paymentLabels[paymentMethod]}`,
         comment ? `💬 ${esc(comment)}` : '',
       ]
         .filter((line, i, arr) => line !== '' || (arr[i - 1] !== '' && i !== 0))
@@ -170,7 +174,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ ok: true, orderNumber: order.orderNumber, total: order.total })
   } catch (e) {
     console.error('Checkout error:', e)
-    await release() // замовлення не створилось, повертаємо залишки
+    await release()
     return fail('Не вдалося оформити замовлення, спробуйте ще раз', 500)
   }
 }
