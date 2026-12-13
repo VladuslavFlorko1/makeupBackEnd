@@ -5,7 +5,7 @@ import { getMenu } from '@/lib/menu'
 import { MobileMenu } from './MobileMenu'
 import { CartWidget } from './CartWidget'
 
-// вхід для адміністратора
+
 const LOGIN_HREF = '/admin'
 
 export async function Header() {

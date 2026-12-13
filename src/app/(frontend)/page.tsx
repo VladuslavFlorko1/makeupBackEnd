@@ -1,13 +1,25 @@
 import Link from 'next/link'
 import { getPayloadClient } from '@/lib/payload'
-import type { Media } from '@/payload-types'
+import type { Media, Product } from '@/payload-types'
+import { HomeTabs } from '@/components/HomeTabs'
+import { Stars } from '@/components/Stars'
+import { Carousel } from '@/components/Carousel'
 
 const asMedia = (m: unknown): Media | null => (m && typeof m === 'object' ? (m as Media) : null)
 
 export default async function HomePage() {
   const payload = await getPayloadClient()
 
-  const [banners, categories] = await Promise.all([
+  const byBadge = (badge: 'hit' | 'new' | 'sale') =>
+    payload.find({
+      collection: 'products',
+      where: { and: [{ active: { equals: true } }, { badges: { equals: badge } }] },
+      sort: '-createdAt',
+      limit: 10,
+      depth: 1,
+    })
+
+  const [banners, categories, hits, news, sales, reviews] = await Promise.all([
     payload.find({
       collection: 'banners',
       where: { active: { equals: true } },
@@ -17,11 +29,15 @@ export default async function HomePage() {
     }),
     payload.find({
       collection: 'categories',
-      where: { showOnHome: { equals: true } },
+      where: { parent: { exists: false } },
       sort: 'order',
       pagination: false,
       depth: 1,
     }),
+    byBadge('hit'),
+    byBadge('new'),
+    byBadge('sale'),
+    payload.find({ collection: 'reviews', sort: '-createdAt', limit: 6, depth: 1 }),
   ])
 
   return (
@@ -76,12 +92,12 @@ export default async function HomePage() {
 
       {categories.docs.length > 0 && (
         <section className="container section">
-          <h2 className="section__title">Популярні категорії</h2>
-          <ul className="cat-grid">
+          <h2 className="section__title">Категорії</h2>
+          <Carousel label="Категорії" compact>
             {categories.docs.map((c) => {
               const img = asMedia(c.image)
               return (
-                <li key={c.id}>
+                <li key={c.id} className="carousel__item carousel__item--cat">
                   <Link href={`/catalog?category=${c.slug}`} className="cat-card">
                     <span className="cat-card__img">
                       {img?.url && <img src={img.url} alt={c.name} loading="lazy" />}
@@ -91,12 +107,40 @@ export default async function HomePage() {
                 </li>
               )
             })}
+          </Carousel>
+        </section>
+      )}
+
+      <HomeTabs
+        tabs={[
+          { key: 'hit', label: 'Хіти', products: hits.docs as Product[] },
+          { key: 'new', label: 'Новинки', products: news.docs as Product[] },
+          { key: 'sale', label: 'Найкраща ціна', products: sales.docs as Product[] },
+        ]}
+      />
+
+      {reviews.docs.length > 0 && (
+        <section className="container section">
+          <h2 className="section__title">Відгуки клієнтів</h2>
+          <ul className="rev-grid">
+            {reviews.docs.map((r) => {
+              const product = r.product && typeof r.product === 'object' ? r.product : null
+              return (
+                <li key={r.id} className="rev-card">
+                  <div className="rev-card__head">
+                    <strong>{r.author}</strong>
+                    <Stars value={r.rating} />
+                  </div>
+                  <p className="rev-card__text">{r.text}</p>
+                  {product?.slug && (
+                    <Link href={`/products/${product.slug}`} className="rev-card__product">
+                      {product.title}
+                    </Link>
+                  )}
+                </li>
+              )
+            })}
           </ul>
-          <div className="center">
-            <Link href="/catalog" className="btn btn--outline">
-              Всі категорії
-            </Link>
-          </div>
         </section>
       )}
     </>
