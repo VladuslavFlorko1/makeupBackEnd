@@ -294,7 +294,7 @@ img {
 
 @media (min-width: 768px) {
   .footer__grid {
-    grid-template-columns: 1.5fr 1fr 1fr;
+    grid-template-columns: 1.5fr repeat(3, 1fr);
   }
 }
 
@@ -545,7 +545,7 @@ img {
 }
 
 .catalog-btn:hover {
-  background: var(--text);
+  background: var(--accent);
   color: #fff;
 }
 
@@ -1915,7 +1915,6 @@ img {
 /* Карусель категорій */
 .carousel__item--cat {
   flex-basis: 28%;
-  /* на телефоні видно три з половиною картки */
 }
 
 @media (min-width: 768px) {
@@ -1950,5 +1949,53 @@ img {
 
   .carousel--compact .carousel__btn {
     transform: translateY(-50%);
+  }
+}
+/* Заголовок секції з кнопкою «Всі ...» */
+.section__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.section__head .section__title {
+  margin: 0;
+}
+
+.section__head+.carousel {
+  margin-top: 0;
+}
+
+.section__more {
+  flex: 0 0 auto;
+  padding: 8px 16px;
+  border: 1.5px solid var(--text);
+  border-radius: var(--radius);
+  background: transparent;
+  font-size: 0.9rem;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.section__more:hover {
+  background: var(--accent);
+  color: #fff;
+}
+@media (hover: hover) {
+  .carousel__track {
+    padding-bottom: 130px;
+    margin-bottom: -130px;
+  }
+
+  .carousel__btn {
+    transform: translateY(-50%);
+  }
+
+  .carousel--compact .carousel__track {
+    padding-bottom: 0;
+    margin-bottom: 0;
   }
 }

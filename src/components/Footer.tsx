@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import { getPayloadClient } from '@/lib/payload'
 
 const NETWORKS: Record<string, string> = {
@@ -18,6 +19,15 @@ export async function Footer() {
       <div className="container footer__grid">
         <div>
           <div className="footer__brand">{name}</div>
+        </div>
+
+        <div>
+          <h3 className="footer__title">Інформація</h3>
+          <ul className="footer__list">
+            <li>
+              <Link href="/about">Про нас</Link>
+            </li>
+          </ul>
         </div>
 
         <div>

@@ -34,9 +34,6 @@ export async function Header() {
               <path d="M16 16l4.5 4.5" />
             </svg>
           </button>
-          <Link href="/about" className="header__link only-desktop">
-            Про нас
-          </Link>
         </div>
 
         <Link href="/" className="header__logo" aria-label={name}>

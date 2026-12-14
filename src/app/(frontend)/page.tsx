@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { getPayloadClient } from '@/lib/payload'
-import type { Media, Product } from '@/payload-types'
-import { HomeTabs } from '@/components/HomeTabs'
+import type { Media } from '@/payload-types'
+import { ProductSection } from '@/components/ProductSection'
 import { Stars } from '@/components/Stars'
 import { Carousel } from '@/components/Carousel'
 
@@ -111,12 +111,23 @@ export default async function HomePage() {
         </section>
       )}
 
-      <HomeTabs
-        tabs={[
-          { key: 'hit', label: 'Хіти', products: hits.docs as Product[] },
-          { key: 'new', label: 'Новинки', products: news.docs as Product[] },
-          { key: 'sale', label: 'Найкраща ціна', products: sales.docs as Product[] },
-        ]}
+      <ProductSection
+        title="Хіти"
+        href="/catalog?badge=hit"
+        linkLabel="Всі хіти"
+        products={hits.docs}
+      />
+      <ProductSection
+        title="Новинки"
+        href="/catalog?badge=new"
+        linkLabel="Всі новинки"
+        products={news.docs}
+      />
+      <ProductSection
+        title="Найкраща ціна"
+        href="/catalog?badge=sale"
+        linkLabel="Всі акції"
+        products={sales.docs}
       />
 
       {reviews.docs.length > 0 && (

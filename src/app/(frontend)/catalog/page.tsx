@@ -8,7 +8,10 @@ import { BrandPicker } from '@/components/BrandPicker'
 
 const PAGE_SIZE = 24
 
-type SP = { category?: string; brand?: string; page?: string }
+const BADGE_TITLES = { hit: 'Хіти', new: 'Новинки', sale: 'Найкраща ціна' } as const
+type BadgeKey = keyof typeof BADGE_TITLES
+
+type SP = { category?: string; brand?: string; badge?: string; page?: string }
 
 const flatten = (nodes: MenuCategory[]): MenuCategory[] =>
   nodes.flatMap((n) => [n, ...flatten(n.children)])
@@ -20,8 +23,9 @@ export default async function CatalogPage({ searchParams }: { searchParams: Prom
   const tree = await getMenu()
 
   const category = sp.category ? flatten(tree).find((c) => c.slug === sp.category) : undefined
+  const badge = (Object.keys(BADGE_TITLES) as BadgeKey[]).find((b) => b === sp.badge)
 
-  // бренди: з обраної категорії або з усіх
+
   const brandPool = category
     ? category.brands
     : [...new Map(tree.flatMap((c) => c.brands).map((b) => [b.id, b])).values()].sort((a, b) =>
@@ -34,6 +38,7 @@ export default async function CatalogPage({ searchParams }: { searchParams: Prom
   const and: Where[] = [{ active: { equals: true } }]
   if (category) and.push({ categories: { in: idsOf(category) } })
   if (brand) and.push({ brand: { equals: brand.id } })
+  if (badge) and.push({ badges: { equals: badge } })
 
   const result = await payload.find({
     collection: 'products',
@@ -46,15 +51,17 @@ export default async function CatalogPage({ searchParams }: { searchParams: Prom
 
   const href = (p: Partial<SP>) => {
     const q = new URLSearchParams()
-    const next = { category: sp.category, brand: sp.brand, ...p }
+    const next = { category: sp.category, brand: sp.brand, badge: badge, ...p }
     Object.entries(next).forEach(([k, v]) => v && q.set(k, String(v)))
     const s = q.toString()
     return s ? `/catalog?${s}` : '/catalog'
   }
 
+  const title = badge ? BADGE_TITLES[badge] : (category?.name ?? 'Каталог')
+
   return (
     <div className="container section">
-      <h1 className="page-title">{category?.name ?? 'Каталог'}</h1>
+      <h1 className="page-title">{title}</h1>
 
       <div className="filters">
         <CategoryPicker tree={tree} activeSlug={category?.slug} activeName={category?.name} />

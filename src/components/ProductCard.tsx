@@ -30,7 +30,6 @@ export function ProductCard({ product }: { product: Product }) {
     null,
   )
   const hasRange = new Set(variants.map((x) => x.price)).size > 1
-  // поки покупець не обрав варіант, показуємо «від»; після вибору точну ціну
   const shown = idx !== null && v ? v : cheapest
   const showFrom = idx === null && hasRange
 
