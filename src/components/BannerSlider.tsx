@@ -16,10 +16,12 @@ const INTERVAL = 5_000
 
 export function BannerSlider({ items }: { items: BannerItem[] }) {
   const trackRef = useRef<HTMLDivElement>(null)
+  const drag = useRef({ down: false, startX: 0, startScroll: 0, moved: false })
+  const [dragging, setDragging] = useState(false)  
   const [active, setActive] = useState(0)
   const [paused, setPaused] = useState(false)
-  const [hidden, setHidden] = useState(false) // вкладка у фоні
-  const [reduce, setReduce] = useState(false) // користувач вимкнув анімації
+  const [hidden, setHidden] = useState(false) 
+  const [reduce, setReduce] = useState(false) 
 
   useEffect(() => {
     setReduce(window.matchMedia('(prefers-reduced-motion: reduce)').matches)
@@ -53,6 +55,48 @@ export function BannerSlider({ items }: { items: BannerItem[] }) {
     const t = setTimeout(() => goTo((active + 1) % items.length), INTERVAL)
     return () => clearTimeout(t)
   }, [active, paused, hidden, reduce, items.length, goTo])
+  const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType !== 'mouse' || e.button !== 0) return
+    const el = trackRef.current
+    if (!el) return
+    drag.current = { down: true, startX: e.clientX, startScroll: el.scrollLeft, moved: false }
+  }
+
+  const onPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    const d = drag.current
+    const el = trackRef.current
+    if (!d.down || !el) return
+    const dx = e.clientX - d.startX
+    if (!d.moved && Math.abs(dx) > 5) {
+      d.moved = true
+      el.style.scrollSnapType = 'none'
+      el.style.scrollBehavior = 'auto'
+      setDragging(true)
+    }
+    if (d.moved) el.scrollLeft = d.startScroll - dx
+  }
+
+  const endDrag = () => {
+    const d = drag.current
+    const el = trackRef.current
+    if (!d.down) return
+    d.down = false
+    if (d.moved && el) {
+      const i = Math.round(el.scrollLeft / el.clientWidth)
+      setDragging(false)
+      el.style.scrollSnapType = ''
+      el.style.scrollBehavior = ''
+      goTo(Math.max(0, Math.min(items.length - 1, i)))
+    }
+  }
+
+  const onClickCapture = (e: React.MouseEvent) => {
+    if (drag.current.moved) {
+      e.preventDefault()
+      e.stopPropagation()
+      drag.current.moved = false
+    }
+  }  
 
   return (
     <section
@@ -67,7 +111,17 @@ export function BannerSlider({ items }: { items: BannerItem[] }) {
       onFocus={() => setPaused(true)}
       onBlur={() => setPaused(false)}
     >
-      <div className="banners__track" ref={trackRef}>
+      <div
+        className={dragging ? 'banners__track banners__track--dragging' : 'banners__track'}
+        ref={trackRef}
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={endDrag}
+        onPointerLeave={endDrag}
+        onPointerCancel={endDrag}
+        onClickCapture={onClickCapture}
+        onDragStart={(e) => e.preventDefault()}
+      >
         {items.map((b, i) => {
           const picture = (
             <picture>
@@ -82,7 +136,13 @@ export function BannerSlider({ items }: { items: BannerItem[] }) {
           )
 
           return b.link ? (
-            <Link key={b.id} href={b.link} className="banner" aria-label={b.title}>
+            <Link
+              key={b.id}
+              href={b.link}
+              className="banner"
+              aria-label={b.title}
+              draggable={false}
+            >
               {picture}
             </Link>
           ) : (

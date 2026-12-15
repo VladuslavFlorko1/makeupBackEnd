@@ -2047,3 +2047,31 @@ img {
     transition: none;
   }
 }
+.section__head {
+  position: relative;
+  z-index: 5;
+}
+
+.section__more {
+  position: relative;
+  z-index: 6;
+}
+.banners__track {
+  cursor: grab;
+}
+
+.banners__track--dragging {
+  cursor: grabbing;
+  scroll-snap-type: none;
+  scroll-behavior: auto;
+}
+
+.banners__track img {
+  user-select: none;
+  -webkit-user-drag: none;
+}
+.banners__track,
+.banners__track * {
+  user-select: none;
+  -webkit-user-drag: none;
+}
