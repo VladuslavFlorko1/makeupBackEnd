@@ -4,6 +4,7 @@ import type { Media } from '@/payload-types'
 import { ProductSection } from '@/components/ProductSection'
 import { Stars } from '@/components/Stars'
 import { Carousel } from '@/components/Carousel'
+import { BannerSlider, type BannerItem } from '@/components/BannerSlider'
 
 const asMedia = (m: unknown): Media | null => (m && typeof m === 'object' ? (m as Media) : null)
 
@@ -39,37 +40,25 @@ export default async function HomePage() {
     byBadge('sale'),
     payload.find({ collection: 'reviews', sort: '-createdAt', limit: 6, depth: 1 }),
   ])
+  const bannerItems: BannerItem[] = banners.docs.flatMap((b) => {
+      const desktop = asMedia(b.imageDesktop)
+      const mobile = asMedia(b.imageMobile)
+      if (!desktop?.url) return []
+      return [
+        {
+          id: String(b.id),
+          title: b.title,
+          link: b.link,
+          desktop: desktop.url,
+          mobile: mobile?.url ?? null,
+          alt: desktop.alt || b.title,
+        },
+      ]
+    })
 
   return (
     <>
-      {banners.docs.length > 0 && (
-        <section className="banners" aria-label="Акції">
-          <div className="banners__track">
-            {banners.docs.map((b) => {
-              const desktop = asMedia(b.imageDesktop)
-              const mobile = asMedia(b.imageMobile)
-              if (!desktop?.url) return null
-
-              const picture = (
-                <picture>
-                  {mobile?.url && <source media="(max-width: 767px)" srcSet={mobile.url} />}
-                  <img src={desktop.url} alt={desktop.alt || b.title} />
-                </picture>
-              )
-
-              return b.link ? (
-                <Link key={b.id} href={b.link} className="banner">
-                  {picture}
-                </Link>
-              ) : (
-                <div key={b.id} className="banner">
-                  {picture}
-                </div>
-              )
-            })}
-          </div>
-        </section>
-      )}
+      {bannerItems.length > 0 && <BannerSlider items={bannerItems} />}
 
       <div className="container section">
         <Link href="/catalog" className="catalog-btn">

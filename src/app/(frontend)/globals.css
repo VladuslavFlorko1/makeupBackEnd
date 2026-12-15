@@ -499,7 +499,9 @@ img {
   text-transform: uppercase;
   color: var(--muted);
 }
-
+.banners {
+  position: relative;
+}
 .banners__track {
   display: flex;
   overflow-x: auto;
@@ -520,6 +522,13 @@ img {
 .banner img {
   width: 100%;
   height: auto;
+}
+
+@media (min-width: 1024px) {
+  .banners {
+    max-width: 1760px;
+    margin-inline: auto;
+  }
 }
 
 .catalog-btn {
@@ -1997,5 +2006,44 @@ img {
   .carousel--compact .carousel__track {
     padding-bottom: 0;
     margin-bottom: 0;
+  }
+}
+.banners {
+  position: relative;
+}
+
+.banners__dots {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 12px;
+  z-index: 2;
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.banners__dot {
+  width: 8px;
+  height: 8px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.6);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.15);
+  cursor: pointer;
+  pointer-events: auto;
+  transition: width 0.25s ease, background 0.25s ease;
+}
+
+.banners__dot--active {
+  width: 24px;
+  background: #fff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .banners__dot {
+    transition: none;
   }
 }
