@@ -11,8 +11,7 @@ const PAGE_SIZE = 24
 const BADGE_TITLES = { hit: 'Хіти', new: 'Новинки', sale: 'Найкраща ціна' } as const
 type BadgeKey = keyof typeof BADGE_TITLES
 
-type SP = { category?: string; brand?: string; badge?: string; page?: string }
-
+type SP = { category?: string; brand?: string; badge?: string; search?: string; page?: string }
 const flatten = (nodes: MenuCategory[]): MenuCategory[] =>
   nodes.flatMap((n) => [n, ...flatten(n.children)])
 const idsOf = (n: MenuCategory): string[] => [n.id, ...n.children.flatMap(idsOf)]
@@ -24,7 +23,7 @@ export default async function CatalogPage({ searchParams }: { searchParams: Prom
 
   const category = sp.category ? flatten(tree).find((c) => c.slug === sp.category) : undefined
   const badge = (Object.keys(BADGE_TITLES) as BadgeKey[]).find((b) => b === sp.badge)
-
+  const search = sp.search?.trim().slice(0, 100) || undefined
 
   const brandPool = category
     ? category.brands
@@ -39,7 +38,28 @@ export default async function CatalogPage({ searchParams }: { searchParams: Prom
   if (category) and.push({ categories: { in: idsOf(category) } })
   if (brand) and.push({ brand: { equals: brand.id } })
   if (badge) and.push({ badges: { equals: badge } })
-
+  if (search) {
+    const s = search.toLocaleLowerCase('uk')
+    const catIds = [
+      ...new Set(
+        flatten(tree)
+          .filter((c) => c.name.toLocaleLowerCase('uk').includes(s))
+          .flatMap(idsOf), 
+      ),
+    ]
+    const brandIds = [
+      ...new Set(
+        tree
+          .flatMap((c) => c.brands)
+          .filter((b) => b.name.toLocaleLowerCase('uk').includes(s))
+          .map((b) => b.id),
+      ),
+    ]
+    const or: Where[] = [{ title: { like: search } }, { 'variants.sku': { like: search } }]
+    if (catIds.length) or.push({ categories: { in: catIds } })
+    if (brandIds.length) or.push({ brand: { in: brandIds } })
+    and.push({ or })
+  }  
   const result = await payload.find({
     collection: 'products',
     where: { and },
@@ -51,13 +71,17 @@ export default async function CatalogPage({ searchParams }: { searchParams: Prom
 
   const href = (p: Partial<SP>) => {
     const q = new URLSearchParams()
-    const next = { category: sp.category, brand: sp.brand, badge: badge, ...p }
+    const next = { category: sp.category, brand: sp.brand, badge: badge, search, ...p }
     Object.entries(next).forEach(([k, v]) => v && q.set(k, String(v)))
     const s = q.toString()
     return s ? `/catalog?${s}` : '/catalog'
   }
 
-  const title = badge ? BADGE_TITLES[badge] : (category?.name ?? 'Каталог')
+  const title = search
+    ? `Результати пошуку: «${search}»`
+    : badge
+      ? BADGE_TITLES[badge]
+      : (category?.name ?? 'Каталог')
 
   return (
     <div className="container section">
@@ -80,7 +104,11 @@ export default async function CatalogPage({ searchParams }: { searchParams: Prom
       </div>
 
       {result.docs.length === 0 ? (
-        <p className="empty">У цій добірці поки немає товарів.</p>
+        <p className="empty">
+          {search
+            ? `За запитом «${search}» нічого не знайдено.`
+            : 'У цій добірці поки немає товарів.'}
+        </p>
       ) : (
         <ul className="p-grid">
           {result.docs.map((p) => (

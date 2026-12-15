@@ -4,7 +4,7 @@ import { getPayloadClient } from '@/lib/payload'
 import { getMenu } from '@/lib/menu'
 import { MobileMenu } from './MobileMenu'
 import { CartWidget } from './CartWidget'
-
+import { SearchBar } from './SearchBar'
 
 const LOGIN_HREF = '/admin'
 
@@ -20,20 +20,7 @@ export async function Header() {
       <div className="container header__row">
         <div className="header__side">
           <MobileMenu loginHref={LOGIN_HREF} categories={menu} />
-          {}
-          <button type="button" className="icon-btn" aria-label="Пошук">
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.8"
-              strokeLinecap="round"
-              aria-hidden="true"
-            >
-              <circle cx="11" cy="11" r="6.5" />
-              <path d="M16 16l4.5 4.5" />
-            </svg>
-          </button>
+          <SearchBar />
         </div>
 
         <Link href="/" className="header__logo" aria-label={name}>
