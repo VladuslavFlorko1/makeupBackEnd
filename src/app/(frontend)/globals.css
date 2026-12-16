@@ -2409,3 +2409,51 @@ img {
   line-clamp: unset;
   overflow: visible;
 }
+/* Підказки (Нова Пошта) */
+.ac {
+  position: relative;
+}
+
+.ac__list {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  z-index: 20;
+  max-height: 280px;
+  margin: 0;
+  padding: 6px 0;
+  overflow-y: auto;
+  list-style: none;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: 0 16px 40px rgba(60, 40, 30, 0.18);
+}
+
+.ac__item {
+  display: block;
+  width: 100%;
+  padding: 10px 14px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.ac__item:hover {
+  background: var(--accent-soft);
+}
+
+.ac__empty {
+  padding: 10px 14px;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.field:disabled {
+  background: var(--bg);
+  cursor: not-allowed;
+}

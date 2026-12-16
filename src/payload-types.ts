@@ -274,7 +274,7 @@ export interface Order {
     email?: string | null;
   };
   delivery?: {
-    method?: ('manager' | 'pickup' | 'nova-poshta') | null;
+    method?: ('manager' | 'pickup' | 'nova-poshta' | 'courier') | null;
     city?: string | null;
     address?: string | null;
     comment?: string | null;

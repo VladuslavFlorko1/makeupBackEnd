@@ -74,6 +74,7 @@ export const Orders: CollectionConfig = {
             { label: 'Узгодимо з менеджером', value: 'manager' },
             { label: 'Самовивіз', value: 'pickup' },
             { label: 'Нова Пошта', value: 'nova-poshta' },
+            { label: 'Доставка додому', value: 'courier' },
           ],
         },
         { name: 'city', type: 'text', label: 'Місто' },

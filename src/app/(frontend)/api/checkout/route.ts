@@ -4,7 +4,7 @@ import type { MongooseAdapter } from '@payloadcms/db-mongodb'
 import config from '@payload-config'
 import { esc, sendTelegram } from '../../../../lib/telegram'
 
-const DELIVERY = ['manager', 'pickup', 'nova-poshta']
+const DELIVERY = ['manager', 'pickup', 'nova-poshta', 'courier']
 const PAYMENT = ['cod', 'card']
 
 const str = (v: unknown) => (typeof v === 'string' ? v.trim() : '')
@@ -39,6 +39,14 @@ export async function POST(req: Request) {
   const paymentMethod = str(body?.payment?.method) || 'cod'
   if (!DELIVERY.includes(deliveryMethod)) return fail('Невідомий спосіб доставки')
   if (!PAYMENT.includes(paymentMethod)) return fail('Цей спосіб оплати поки недоступний')
+  const dCity = str(body?.delivery?.city)
+  const dAddress = str(body?.delivery?.address)
+  if (deliveryMethod === 'nova-poshta' && (!dCity || !dAddress)) {
+    return fail('Оберіть місто та відділення Нової Пошти')
+  }
+  if (deliveryMethod === 'courier' && dAddress.length < 5) {
+    return fail('Вкажіть адресу доставки')
+  }
 
   const rawItems: unknown[] = Array.isArray(body?.items) ? body.items : []
   if (!rawItems.length || rawItems.length > 100) return fail('Кошик порожній')
@@ -119,7 +127,7 @@ export async function POST(req: Request) {
         status: 'new',
         customer: { name, phone, email: email || undefined },
         delivery: {
-          method: deliveryMethod as 'manager' | 'pickup' | 'nova-poshta',
+          method: deliveryMethod as 'manager' | 'pickup' | 'nova-poshta' | 'courier',
           city: str(body?.delivery?.city) || undefined,
           address: str(body?.delivery?.address) || undefined,
           comment: str(body?.delivery?.comment).slice(0, 1000) || undefined,
@@ -140,6 +148,7 @@ export async function POST(req: Request) {
       manager: 'Узгодимо з менеджером',
       pickup: 'Самовивіз',
       'nova-poshta': 'Нова Пошта',
+      courier: 'Доставка додому',
     }
     const paymentLabels: Record<string, string> = {
       cod: 'Оплата при отриманні',

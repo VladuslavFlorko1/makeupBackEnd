@@ -3,10 +3,11 @@
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { cartTotal, clearCart, useCart } from '@/lib/cart'
+import { NovaPoshtaFields } from './NovaPoshtaFields'
 
 const fmt = (n: number) => `${n.toLocaleString('uk-UA')} грн`
 
-type Delivery =  'pickup' | 'nova-poshta'
+type Delivery = 'pickup' | 'nova-poshta' | 'courier'
 type Payment = 'card' | 'cod'
 
 export function CheckoutForm() {
@@ -70,6 +71,14 @@ export function CheckoutForm() {
   const submit = async (e: React.FormEvent) => {
     e.preventDefault()
     setError('')
+    if (delivery === 'nova-poshta' && (!city || !address)) {
+      setError('Оберіть місто та відділення зі списку')
+      return
+    }
+    if (delivery === 'courier' && address.trim().length < 5) {
+      setError('Вкажіть адресу доставки')
+      return
+    }
     setSending(true)
     try {
       const res = await fetch('/api/checkout', {
@@ -135,6 +144,7 @@ export function CheckoutForm() {
           {(
             [
               ['nova-poshta', 'Нова Пошта'],
+              ['courier', 'Доставка додому'],
               ['pickup', 'Самовивіз'],
             ] as [Delivery, string][]
           ).map(([v, label]) => (
@@ -143,27 +153,32 @@ export function CheckoutForm() {
                 type="radio"
                 name="delivery"
                 checked={delivery === v}
-                onChange={() => setDelivery(v)}
+                onChange={() => {
+                  setDelivery(v)
+                  setCity('')
+                  setAddress('')
+                }}
               />
               {label}
             </label>
           ))}
         </div>
-        {delivery !== 'pickup' && (
-          <input
-            className="field"
-            placeholder="Місто"
-            value={city}
-            onChange={(e) => setCity(e.target.value)}
-            autoComplete="address-level2"
+        {delivery === 'nova-poshta' && (
+          <NovaPoshtaFields
+            onChange={(v) => {
+              setCity(v.city)
+              setAddress(v.warehouse)
+            }}
           />
         )}
-        {delivery === 'nova-poshta' && (
+        {delivery === 'courier' && (
           <input
             className="field"
-            placeholder="Відділення або адреса"
+            placeholder="Адреса (місто, вулиця, будинок, квартира)"
             value={address}
             onChange={(e) => setAddress(e.target.value)}
+            autoComplete="street-address"
+            required
           />
         )}
 
