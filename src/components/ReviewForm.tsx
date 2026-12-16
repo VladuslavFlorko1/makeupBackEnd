@@ -3,12 +3,18 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 
-export function ReviewForm({ productId }: { productId: string }) {
+export function ReviewForm({
+  productId,
+  title = 'Залишити відгук',
+}: {
+  productId?: string
+  title?: string
+}) {
   const router = useRouter()
   const [author, setAuthor] = useState('')
   const [rating, setRating] = useState(5)
   const [text, setText] = useState('')
-  const [website, setWebsite] = useState('') 
+  const [website, setWebsite] = useState('') // honeypot, людина його не бачить
   const [state, setState] = useState<'idle' | 'sending' | 'done'>('idle')
   const [error, setError] = useState('')
 
@@ -20,7 +26,13 @@ export function ReviewForm({ productId }: { productId: string }) {
       const res = await fetch('/api/reviews', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ author, rating, text, productId, website }),
+        body: JSON.stringify({
+          author,
+          rating,
+          text,
+          website,
+          ...(productId ? { productId } : {}),
+        }),
       })
       const data = await res.json().catch(() => ({}))
       if (!res.ok || data.ok === false) {
@@ -43,7 +55,7 @@ export function ReviewForm({ productId }: { productId: string }) {
 
   return (
     <form className="review-form" onSubmit={submit}>
-      <h3 className="review-form__title">Залишити відгук</h3>
+      <h3 className="review-form__title">{title}</h3>
 
       <div className="rate" role="group" aria-label="Оцінка">
         {[1, 2, 3, 4, 5].map((n) => (

@@ -17,7 +17,7 @@ export async function Footer() {
   return (
     <footer className="footer">
       <div className="container footer__grid">
-        <div>
+        <div className="footer__brand-col">
           <div className="footer__brand">{name}</div>
         </div>
 
@@ -47,7 +47,7 @@ export async function Footer() {
         </div>
 
         {!!s.socials?.length && (
-          <div>
+          <div className="footer__socials">
             <h3 className="footer__title">Ми в соцмережах</h3>
             <ul className="footer__list">
               {s.socials.map((item, i) => (

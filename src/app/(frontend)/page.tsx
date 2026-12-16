@@ -1,10 +1,11 @@
 import Link from 'next/link'
 import { getPayloadClient } from '@/lib/payload'
 import type { Media } from '@/payload-types'
-import { ProductSection } from '@/components/ProductSection'
-import { Stars } from '@/components/Stars'
-import { Carousel } from '@/components/Carousel'
 import { BannerSlider, type BannerItem } from '@/components/BannerSlider'
+import { Carousel } from '@/components/Carousel'
+import { ProductSection } from '@/components/ProductSection'
+import { ReviewForm } from '@/components/ReviewForm'
+import { Stars } from '@/components/Stars'
 
 const asMedia = (m: unknown): Media | null => (m && typeof m === 'object' ? (m as Media) : null)
 
@@ -20,41 +21,46 @@ export default async function HomePage() {
       depth: 1,
     })
 
-  const [banners, categories, hits, news, sales, reviews] = await Promise.all([
-    payload.find({
-      collection: 'banners',
-      where: { active: { equals: true } },
-      sort: 'order',
-      pagination: false,
-      depth: 1,
-    }),
-    payload.find({
-      collection: 'categories',
-      where: { parent: { exists: false } },
-      sort: 'order',
-      pagination: false,
-      depth: 1,
-    }),
-    byBadge('hit'),
-    byBadge('new'),
-    byBadge('sale'),
-    payload.find({ collection: 'reviews', sort: '-createdAt', limit: 6, depth: 1 }),
-  ])
+  // запити йдуть по черзі, щоб не ловити помилку «session has ended»
+  const banners = await payload.find({
+    collection: 'banners',
+    where: { active: { equals: true } },
+    sort: 'order',
+    pagination: false,
+    depth: 1,
+  })
+  const categories = await payload.find({
+    collection: 'categories',
+    where: { parent: { exists: false } },
+    sort: 'order',
+    pagination: false,
+    depth: 1,
+  })
+  const hits = await byBadge('hit')
+  const news = await byBadge('new')
+  const sales = await byBadge('sale')
+  const reviews = await payload.find({
+    collection: 'reviews',
+    sort: '-createdAt',
+    limit: 4,
+    depth: 1,
+  })
+
   const bannerItems: BannerItem[] = banners.docs.flatMap((b) => {
-      const desktop = asMedia(b.imageDesktop)
-      const mobile = asMedia(b.imageMobile)
-      if (!desktop?.url) return []
-      return [
-        {
-          id: String(b.id),
-          title: b.title,
-          link: b.link,
-          desktop: desktop.url,
-          mobile: mobile?.url ?? null,
-          alt: desktop.alt || b.title,
-        },
-      ]
-    })
+    const desktop = asMedia(b.imageDesktop)
+    const mobile = asMedia(b.imageMobile)
+    if (!desktop?.url) return []
+    return [
+      {
+        id: String(b.id),
+        title: b.title,
+        link: b.link,
+        desktop: desktop.url,
+        mobile: mobile?.url ?? null,
+        alt: desktop.alt || b.title,
+      },
+    ]
+  })
 
   return (
     <>
@@ -119,30 +125,47 @@ export default async function HomePage() {
         products={sales.docs}
       />
 
-      {reviews.docs.length > 0 && (
-        <section className="container section">
-          <h2 className="section__title">Відгуки клієнтів</h2>
-          <ul className="rev-grid">
-            {reviews.docs.map((r) => {
-              const product = r.product && typeof r.product === 'object' ? r.product : null
-              return (
-                <li key={r.id} className="rev-card">
-                  <div className="rev-card__head">
-                    <strong>{r.author}</strong>
-                    <Stars value={r.rating} />
-                  </div>
-                  <p className="rev-card__text">{r.text}</p>
-                  {product?.slug && (
-                    <Link href={`/products/${product.slug}`} className="rev-card__product">
-                      {product.title}
-                    </Link>
-                  )}
-                </li>
-              )
-            })}
-          </ul>
-        </section>
-      )}
+      <section className="container section">
+        <h2 className="section__title">Відгуки клієнтів</h2>
+        <div className="rev-layout">
+          <div className="rev-layout__form">
+            <ReviewForm title="Залишити відгук про магазин" />
+          </div>
+
+          <div className="rev-layout__list">
+            {reviews.docs.length === 0 ? (
+              <p className="empty">Відгуків поки немає. Будьте першими!</p>
+            ) : (
+              <>
+                <ul className="rev-list">
+                  {reviews.docs.map((r) => {
+                    const product = r.product && typeof r.product === 'object' ? r.product : null
+                    return (
+                      <li key={r.id} className="rev-card">
+                        <div className="rev-card__head">
+                          <strong>{r.author}</strong>
+                          <Stars value={r.rating} />
+                        </div>
+                        <p className="rev-card__text">{r.text}</p>
+                        {product?.slug && (
+                          <Link href={`/products/${product.slug}`} className="rev-card__product">
+                            {product.title}
+                          </Link>
+                        )}
+                      </li>
+                    )
+                  })}
+                </ul>
+                <div className="center">
+                  <Link href="/reviews" className="btn btn--outline">
+                    Всі відгуки
+                  </Link>
+                </div>
+              </>
+            )}
+          </div>
+        </div>
+      </section>
     </>
   )
 }
