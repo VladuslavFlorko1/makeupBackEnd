@@ -6,9 +6,11 @@ import { useRouter } from 'next/navigation'
 export function ReviewForm({
   productId,
   title = 'Залишити відгук',
+  onSuccess,
 }: {
   productId?: string
   title?: string
+  onSuccess?: () => void
 }) {
   const router = useRouter()
   const [author, setAuthor] = useState('')
@@ -43,6 +45,7 @@ export function ReviewForm({
       setText('')
       setState('done')
       router.refresh()
+      if (onSuccess) setTimeout(onSuccess, 1500)
     } catch {
       setError('Немає зв’язку із сервером, спробуйте ще раз')
       setState('idle')
