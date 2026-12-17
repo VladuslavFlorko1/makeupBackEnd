@@ -46,7 +46,7 @@ export default async function HomePage() {
   const reviews = await payload.find({
     collection: 'reviews',
     sort: '-createdAt',
-    limit: 4,
+    limit: 8,
     depth: 1,
   })
 

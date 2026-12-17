@@ -9,6 +9,9 @@ const dirname = path.dirname(__filename)
 const r2Host = process.env.R2_PUBLIC_URL ? new URL(process.env.R2_PUBLIC_URL).hostname : null
 
 const nextConfig: NextConfig = {
+  experimental: {
+    globalNotFound: true,
+  },
   images: {
     localPatterns: [
       {
