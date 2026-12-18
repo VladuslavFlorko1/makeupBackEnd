@@ -17,6 +17,7 @@ import { Reviews } from './collections/Reviews'
 import { Banners } from './collections/Banners'
 import { SiteSettings } from './globals/SiteSettings'
 import { AboutPage } from './globals/AboutPage'
+import { Customers } from './collections/Customers'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -28,7 +29,7 @@ export default buildConfig({
       baseDir: path.resolve(dirname),
     },
   },
-  collections: [Users, Media, Brands, Categories, Products, Orders, Reviews, Banners],
+  collections: [Users, Media, Brands, Categories, Products, Orders, Reviews, Banners, Customers],
   globals: [SiteSettings, AboutPage],
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || '',

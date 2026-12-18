@@ -1,5 +1,6 @@
 import type { CollectionBeforeValidateHook, CollectionConfig } from 'payload'
 import { slugField } from '../fields/slugField'
+import { isAdmin } from '../access/isAdmin'
 
 const checkUniqueSkus: CollectionBeforeValidateHook = ({ data }) => {
   const skus = (data?.variants ?? []).map((v: { sku?: string }) => v.sku?.trim()).filter(Boolean)
@@ -15,9 +16,9 @@ export const Products: CollectionConfig = {
   admin: { useAsTitle: 'title', defaultColumns: ['title', 'brand', 'active'], group: 'Магазин' },
   access: {
     read: () => true,
-    create: ({ req }) => Boolean(req.user),
-    update: ({ req }) => Boolean(req.user),
-    delete: ({ req }) => Boolean(req.user),
+    create: isAdmin,
+    update: isAdmin,
+    delete: isAdmin,
   },
   hooks: { beforeValidate: [checkUniqueSkus] },
   fields: [

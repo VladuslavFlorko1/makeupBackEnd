@@ -1,4 +1,5 @@
 import type { CollectionConfig } from 'payload'
+import { isAdmin } from '../access/isAdmin'
 
 export const Banners: CollectionConfig = {
   slug: 'banners',
@@ -7,9 +8,9 @@ export const Banners: CollectionConfig = {
   defaultSort: 'order',
   access: {
     read: () => true,
-    create: ({ req }) => Boolean(req.user),
-    update: ({ req }) => Boolean(req.user),
-    delete: ({ req }) => Boolean(req.user),
+    create: isAdmin,
+    update: isAdmin,
+    delete: isAdmin,
   },
   fields: [
     { name: 'title', type: 'text', required: true, label: 'Назва (для адмінки)' },

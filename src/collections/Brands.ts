@@ -1,5 +1,6 @@
 import type { CollectionConfig } from 'payload'
 import { slugField } from '../fields/slugField'
+import { isAdmin } from '../access/isAdmin'
 
 export const Brands: CollectionConfig = {
   labels: { singular: 'Бренд', plural: 'Бренди' },
@@ -7,9 +8,9 @@ export const Brands: CollectionConfig = {
   admin: { useAsTitle: 'name', group: 'Магазин' },
   access: {
     read: () => true,
-    create: ({ req }) => Boolean(req.user),
-    update: ({ req }) => Boolean(req.user),
-    delete: ({ req }) => Boolean(req.user),
+    create: isAdmin,
+    update: isAdmin,
+    delete: isAdmin,
   },
   fields: [
     { name: 'name', type: 'text', required: true, label: 'Назва' },

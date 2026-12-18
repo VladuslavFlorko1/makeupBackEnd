@@ -1,6 +1,6 @@
 import type { CollectionConfig, Payload } from 'payload'
 import type { MongooseAdapter } from '@payloadcms/db-mongodb'
-
+import { isAdmin } from '../access/isAdmin'
 async function recalc(payload: Payload, product: unknown) {
   const productId =
     typeof product === 'object' && product
@@ -34,9 +34,9 @@ export const Reviews: CollectionConfig = {
   },
   access: {
     read: () => true,
-    create: () => false, 
-    update: ({ req }) => Boolean(req.user),
-    delete: ({ req }) => Boolean(req.user),
+    create: () => false,
+    update: isAdmin,
+    delete: isAdmin,
   },
   hooks: {
     afterChange: [

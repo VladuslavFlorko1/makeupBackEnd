@@ -19,7 +19,7 @@ export async function Header() {
     <header className="header">
       <div className="container header__row">
         <div className="header__side">
-          <MobileMenu loginHref={LOGIN_HREF} categories={menu} />
+          <MobileMenu categories={menu} />
           <SearchBar />
         </div>
 
@@ -38,11 +38,7 @@ export async function Header() {
         </Link>
 
         <div className="header__side header__side--right">
-          <Link
-            href={LOGIN_HREF}
-            className="icon-btn only-desktop"
-            aria-label="Вхід для адміністратора"
-          >
+          <Link href="/account" className="icon-btn" aria-label="Кабінет користувача">
             <svg
               viewBox="0 0 24 24"
               fill="none"

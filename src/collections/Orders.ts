@@ -1,4 +1,5 @@
 import type { CollectionBeforeChangeHook, CollectionConfig } from 'payload'
+import { isAdmin } from '../access/isAdmin'
 
 const calcTotal: CollectionBeforeChangeHook = ({ data, operation }) => {
   const items: { price?: number; quantity?: number }[] = data.items ?? []
@@ -20,9 +21,9 @@ export const Orders: CollectionConfig = {
   },
   access: {
     create: () => false,
-    read: ({ req }) => Boolean(req.user),
-    update: ({ req }) => Boolean(req.user),
-    delete: ({ req }) => Boolean(req.user),
+    read: isAdmin,
+    update: isAdmin,
+    delete: isAdmin,
   },
   hooks: { beforeChange: [calcTotal] },
   fields: [

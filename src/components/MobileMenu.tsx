@@ -21,10 +21,8 @@ const Chevron = ({ dir = 'right' }: { dir?: 'left' | 'right' }) => (
 )
 
 export function MobileMenu({
-  loginHref,
   categories,
 }: {
-  loginHref: string
   categories: MenuCategory[]
 }) {
   const [open, setOpen] = useState(false)
@@ -189,12 +187,8 @@ export function MobileMenu({
                   <Link href="/about" className="drawer__item" onClick={close}>
                     Про нас
                   </Link>
-                  <Link
-                    href={loginHref}
-                    className="drawer__item drawer__item--muted"
-                    onClick={close}
-                  >
-                    Вхід для адміністратора
+                  <Link href="/account" className="drawer__item" onClick={close}>
+                    Вхід в акаунт
                   </Link>
                 </div>
               )}

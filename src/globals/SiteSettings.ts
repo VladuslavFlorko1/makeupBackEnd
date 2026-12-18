@@ -1,10 +1,11 @@
 import type { GlobalConfig } from 'payload'
+import { isAdmin } from '../access/isAdmin'
 
 export const SiteSettings: GlobalConfig = {
   slug: 'site-settings',
   label: 'Налаштування сайту',
   admin: { group: 'Магазин' },
-  access: { read: () => true, update: ({ req }) => Boolean(req.user) },
+  access: { read: () => true, update: isAdmin },
   fields: [
     { name: 'siteName', type: 'text', label: 'Назва магазину' },
     { name: 'logo', type: 'upload', relationTo: 'media', label: 'Логотип' },

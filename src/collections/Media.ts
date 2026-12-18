@@ -1,4 +1,5 @@
 import type { CollectionConfig } from 'payload'
+import { isAdmin } from '../access/isAdmin'
 
 export const Media: CollectionConfig = {
   slug: 'media',
@@ -6,6 +7,9 @@ export const Media: CollectionConfig = {
   admin: { group: 'Адміністрування' },
   access: {
     read: () => true,
+    create: isAdmin,
+    update: isAdmin,
+    delete: isAdmin,
   },
   fields: [
     {

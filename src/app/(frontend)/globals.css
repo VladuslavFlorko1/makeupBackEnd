@@ -2808,3 +2808,75 @@ img {
     width: 100%;
   }
 }
+/* Кабінет */
+.account {
+  max-width: 520px;
+}
+
+.account__card {
+  display: grid;
+  gap: 12px;
+  padding: 24px 20px;
+  background: var(--surface);
+  border-radius: var(--radius);
+  text-align: center;
+}
+
+.account__card p {
+  margin: 0;
+}
+
+.account__lead {
+  color: var(--muted);
+}
+
+.account__actions {
+  display: grid;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+@media (min-width: 480px) {
+  .account__actions {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.auth-form {
+  display: grid;
+  gap: 10px;
+}
+
+.auth-form__title {
+  margin: 0 0 4px;
+  text-align: center;
+  font-size: 1.2rem;
+}
+
+.auth-form__switch {
+  margin: 0;
+  text-align: center;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.auth-form__switch button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent-dark);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.account__actions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.account__actions .btn {
+  width: 100%;
+  min-height: 48px;
+}
