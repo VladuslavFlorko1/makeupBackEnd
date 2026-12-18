@@ -2880,3 +2880,14 @@ img {
   width: 100%;
   min-height: 48px;
 }
+/* Логотип у футері */
+.footer__logo {
+  display: inline-flex;
+  align-items: center;
+}
+
+.footer__logo img {
+  height: 40px;
+  width: auto;
+  max-width: 100%;
+}

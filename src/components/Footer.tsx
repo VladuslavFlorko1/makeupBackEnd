@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import Image from 'next/image'
 import { getPayloadClient } from '@/lib/payload'
 
 const NETWORKS: Record<string, string> = {
@@ -11,14 +12,26 @@ const NETWORKS: Record<string, string> = {
 
 export async function Footer() {
   const payload = await getPayloadClient()
-  const s = await payload.findGlobal({ slug: 'site-settings', depth: 0 })
+  const s = await payload.findGlobal({ slug: 'site-settings', depth: 1 })
   const name = s.siteName || 'Магазин'
+  const logo = typeof s.logo === 'object' && s.logo ? s.logo : null
 
   return (
     <footer className="footer">
       <div className="container footer__grid">
         <div className="footer__brand-col">
-          <div className="footer__brand">{name}</div>
+          <Link href="/" className="footer__logo" aria-label={name}>
+            {logo?.url ? (
+              <Image
+                src={logo.url}
+                alt={name}
+                width={logo.width ?? 120}
+                height={logo.height ?? 40}
+              />
+            ) : (
+              <span className="footer__brand">{name}</span>
+            )}
+          </Link>
         </div>
 
         <div>
